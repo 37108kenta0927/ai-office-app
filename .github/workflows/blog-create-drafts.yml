@@ -41,6 +41,7 @@ jobs:
         run: |
           git config user.name "blog-automation-bot"
           git config user.email "actions@users.noreply.github.com"
+          mkdir -p blog-automation/draft-results blog-automation/publish-results
           git add blog-automation/draft-results blog-automation/publish-results
           git diff --cached --quiet && exit 0
           git commit -m "chore(blog): record inbox processing results"
