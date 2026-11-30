@@ -1,0 +1,8 @@
+{
+  "status": "error",
+  "brandId": "horizon-hair",
+  "wpPostId": 886,
+  "sourceFile": "blog-automation/publish-requests/2026-11-30-horizon-hair.json",
+  "error": "already published one post for this brand today (JST)",
+  "processedAt": "2026-11-30T22:11:45.690Z"
+}
