@@ -1,0 +1,9 @@
+{
+  "status": "published",
+  "brandId": "horizon-hair",
+  "wpPostId": 888,
+  "link": "https://onexone-hair.com/horizon/blog/hair-improvement-vs-straightening-toyama/",
+  "dateGmt": "2026-11-30T23:09:15",
+  "sourceFile": "blog-automation/publish-requests/2026-12-01-horizon-hair.json",
+  "note": "Verified live via WP REST (status publish, 2026-12-01 08:09 JST). The workflow's result commit did not land, so this record was written manually after verification."
+}
