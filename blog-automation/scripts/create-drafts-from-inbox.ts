@@ -7,12 +7,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { loadBrand } from "./lib/config.js";
-import {
-  createDraftPost,
-  getPost,
-  hasPublishedSince,
-  publishPost,
-} from "./lib/wordpress.js";
+import { createDraftPost, getPost, publishPost } from "./lib/wordpress.js";
 import type { GeneratedPost } from "./lib/types.js";
 
 // Daily homepage blog route (added 2026-11-30 at the owner's direction):
@@ -126,9 +121,10 @@ async function processPublishRequests(): Promise<void> {
         throw new Error("wpPostId must be a positive integer");
       }
       const brand = loadBrand(request.brandId);
-      if (await hasPublishedSince(brand, jstStartOfTodayUtcIso())) {
-        throw new Error("already published one post for this brand today (JST)");
-      }
+      // No per-day publication cap here: every publish request is created
+      // only after the owner explicitly OKs that article in chat, so the
+      // owner's OK is the pacing control. Duplicate publishes are still
+      // prevented by the draft-status check below and by result files.
       const post = await getPost(brand, request.wpPostId);
       if (post.status !== "draft") {
         throw new Error(
