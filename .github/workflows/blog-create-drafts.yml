@@ -1,0 +1,51 @@
+name: Blog - Create Drafts From Inbox
+
+# Daily homepage blog route (added 2026-11-30): the chat-side daily job
+# pushes article payloads to blog-automation/inbox/ and publish requests to
+# blog-automation/publish-requests/. This workflow turns them into WordPress
+# drafts / publications with the blog-automation application passwords and
+# commits the results back to draft-results/ and publish-results/.
+on:
+  push:
+    paths:
+      - "blog-automation/inbox/*.json"
+      - "blog-automation/publish-requests/*.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blog-inbox-processing
+  cancel-in-progress: false
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install dependencies
+        working-directory: blog-automation
+        run: npm ci
+      - name: Process inbox and publish requests
+        working-directory: blog-automation
+        env:
+          WP_APP_PASSWORD_ONEXONE_HAIR: ${{ secrets.WP_APP_PASSWORD_ONEXONE_HAIR }}
+          WP_APP_PASSWORD_HORIZON_HAIR: ${{ secrets.WP_APP_PASSWORD_HORIZON_HAIR }}
+        run: npx tsx scripts/create-drafts-from-inbox.ts
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "blog-automation-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add blog-automation/draft-results blog-automation/publish-results
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(blog): record inbox processing results"
+          for i in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep $((RANDOM % 5 + 1))
+          done
+          exit 1
