@@ -1,0 +1,9 @@
+{
+  "status": "published",
+  "brandId": "horizon-hair",
+  "wpPostId": 890,
+  "link": "https://onexone-hair.com/horizon/blog/winter-hair-dryness-static-toyama/",
+  "dateGmt": "2026-12-01T22:56:30",
+  "sourceFile": "blog-automation/publish-requests/2026-12-02-horizon-hair.json",
+  "note": "Verified live via WP REST (status publish, 2026-12-02 07:56 JST). Written manually because the workflow result record was not present in the repo at check time."
+}
