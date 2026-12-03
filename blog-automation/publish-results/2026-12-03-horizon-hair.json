@@ -1,0 +1,8 @@
+{
+  "status": "error",
+  "brandId": "horizon-hair",
+  "wpPostId": 892,
+  "sourceFile": "blog-automation/publish-requests/2026-12-03-horizon-hair.json",
+  "error": "post #892 is not a draft (status: publish)",
+  "processedAt": "2026-12-03T21:38:27.095Z"
+}
