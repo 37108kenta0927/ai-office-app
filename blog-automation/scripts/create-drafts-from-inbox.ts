@@ -19,6 +19,7 @@ import {
   trackDownload,
 } from "./lib/unsplash.js";
 import {
+  attachFeaturedImageToPost,
   createDraftPost,
   getPost,
   publishPost,
@@ -71,14 +72,13 @@ function errorText(err: unknown): string {
 
 // Featured image selection, mirroring scripts/publish-wordpress.ts:
 // prefer the brand's own local photos (content/images/<brand>/), otherwise
-// search Unsplash with the payload's imageSearchQuery. Used image IDs are
-// tracked per brand so the same photo is not reused across articles.
-// Returns the image to attach (or null) and mutates post.bodyHtml to add
-// the Unsplash attribution line when a stock photo is used.
+// search Unsplash with the given query. Used image IDs are tracked per
+// brand so the same photo is not reused across articles. Returns the image
+// plus the attribution snippet to add to the article body (Unsplash only).
 async function pickFeaturedImage(
   brand: BrandConfig,
-  post: GeneratedPost
-): Promise<FeaturedImageInput | null> {
+  imageSearchQuery: string
+): Promise<{ image: FeaturedImageInput; attribution: string | null } | null> {
   const usedImageIds = loadUsedImageIds(brand);
   const local = pickLocalImage(brand, usedImageIds);
   if (local) {
@@ -86,9 +86,12 @@ async function pickFeaturedImage(
     usedImageIds.add(local.key);
     saveUsedImageIds(brand, usedImageIds);
     return {
-      buffer: readFileSync(local.filePath),
-      filename: local.filename,
-      contentType: local.contentType,
+      image: {
+        buffer: readFileSync(local.filePath),
+        filename: local.filename,
+        contentType: local.contentType,
+      },
+      attribution: null,
     };
   }
   if (!process.env.UNSPLASH_ACCESS_KEY) {
@@ -98,21 +101,23 @@ async function pickFeaturedImage(
     return null;
   }
   try {
-    const photo = await searchPhoto(post.imageSearchQuery, usedImageIds);
+    const photo = await searchPhoto(imageSearchQuery, usedImageIds);
     if (!photo) {
       console.warn("[inbox] no Unsplash photo found, skipping featured image");
       return null;
     }
     const downloaded = await downloadPhoto(photo);
     await trackDownload(photo);
-    post.bodyHtml = `${post.bodyHtml}\n${attributionHtml(photo)}`;
     usedImageIds.add(photo.id);
     saveUsedImageIds(brand, usedImageIds);
     console.log(`[inbox] using Unsplash photo ${photo.id}`);
     return {
-      buffer: downloaded.buffer,
-      filename: photo.filename,
-      contentType: downloaded.contentType,
+      image: {
+        buffer: downloaded.buffer,
+        filename: photo.filename,
+        contentType: downloaded.contentType,
+      },
+      attribution: attributionHtml(photo),
     };
   } catch (err) {
     console.warn("[inbox] Unsplash lookup failed, continuing without image", err);
@@ -142,8 +147,11 @@ async function processInbox(): Promise<void> {
         throw new Error("bodyHtml is missing or too short (<800 chars of text)");
       }
       const brand = loadBrand(post.brandId);
-      const featuredImage = await pickFeaturedImage(brand, post);
-      const draft = await createDraftPost(brand, post, featuredImage);
+      const picked = await pickFeaturedImage(brand, post.imageSearchQuery);
+      if (picked?.attribution) {
+        post.bodyHtml = `${post.bodyHtml}\n${picked.attribution}`;
+      }
+      const draft = await createDraftPost(brand, post, picked?.image ?? null);
       writeResult(resultsDir, file, {
         status: "draft-created",
         brandId: post.brandId,
@@ -151,7 +159,7 @@ async function processInbox(): Promise<void> {
         editLink: draft.editLink,
         previewLink: draft.previewLink,
         title: post.title,
-        featuredImageAttached: featuredImage !== null,
+        featuredImageAttached: picked !== null,
         sourceFile: `blog-automation/inbox/${file}`,
         processedAt: new Date().toISOString(),
       });
@@ -227,9 +235,90 @@ async function processPublishRequests(): Promise<void> {
   }
 }
 
+// Backfill requests: attach a featured image to an existing post that has
+// none (e.g. posts published before the inbox route attached images).
+// Request file: image-requests/<name>.json
+//   { "brandId": "...", "wpPostId": 123, "imageSearchQuery": "..." }
+async function processImageRequests(): Promise<void> {
+  const requestsDir = path.join(ROOT, "image-requests");
+  const resultsDir = path.join(ROOT, "image-results");
+  for (const file of listJsonFiles(requestsDir)) {
+    const resultPath = path.join(resultsDir, file);
+    if (existsSync(resultPath)) continue;
+    let brandId = "";
+    let wpPostId = 0;
+    try {
+      const request = JSON.parse(
+        readFileSync(path.join(requestsDir, file), "utf-8")
+      ) as { brandId: string; wpPostId: number; imageSearchQuery: string };
+      brandId = request.brandId;
+      wpPostId = request.wpPostId;
+      if (!BRAND_IDS.includes(request.brandId)) {
+        throw new Error(`unknown brandId: ${String(request.brandId)}`);
+      }
+      if (!Number.isInteger(request.wpPostId) || request.wpPostId <= 0) {
+        throw new Error("wpPostId must be a positive integer");
+      }
+      if (!request.imageSearchQuery) {
+        throw new Error("imageSearchQuery is required");
+      }
+      const brand = loadBrand(request.brandId);
+      const post = await getPost(brand, request.wpPostId);
+      if (post.featured_media && post.featured_media > 0) {
+        writeResult(resultsDir, file, {
+          status: "already-has-image",
+          brandId: request.brandId,
+          wpPostId: request.wpPostId,
+          mediaId: post.featured_media,
+          sourceFile: `blog-automation/image-requests/${file}`,
+          processedAt: new Date().toISOString(),
+        });
+        console.log(
+          `[image] post #${request.wpPostId} already has featured media ${post.featured_media}`
+        );
+        continue;
+      }
+      const picked = await pickFeaturedImage(brand, request.imageSearchQuery);
+      if (!picked) {
+        throw new Error("no image available (no local image, Unsplash empty/unavailable)");
+      }
+      const altText = post.title?.raw ?? post.title?.rendered ?? "";
+      const mediaId = await attachFeaturedImageToPost(
+        brand,
+        request.wpPostId,
+        picked.image,
+        altText,
+        picked.attribution ?? undefined
+      );
+      writeResult(resultsDir, file, {
+        status: "image-attached",
+        brandId: request.brandId,
+        wpPostId: request.wpPostId,
+        mediaId,
+        sourceFile: `blog-automation/image-requests/${file}`,
+        processedAt: new Date().toISOString(),
+      });
+      console.log(
+        `[image] attached media ${mediaId} to post #${request.wpPostId}`
+      );
+    } catch (err) {
+      writeResult(resultsDir, file, {
+        status: "error",
+        brandId,
+        wpPostId,
+        sourceFile: `blog-automation/image-requests/${file}`,
+        error: errorText(err),
+        processedAt: new Date().toISOString(),
+      });
+      console.error(`[image] failed for ${file}: ${errorText(err)}`);
+    }
+  }
+}
+
 async function main(): Promise<void> {
   await processInbox();
   await processPublishRequests();
+  await processImageRequests();
 }
 
 main().catch((err) => {
