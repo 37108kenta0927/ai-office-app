@@ -6,9 +6,25 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import { loadBrand } from "./lib/config.js";
-import { createDraftPost, getPost, publishPost } from "./lib/wordpress.js";
-import type { GeneratedPost } from "./lib/types.js";
+import {
+  loadBrand,
+  loadUsedImageIds,
+  saveUsedImageIds,
+} from "./lib/config.js";
+import { pickLocalImage } from "./lib/local-images.js";
+import {
+  attributionHtml,
+  downloadPhoto,
+  searchPhoto,
+  trackDownload,
+} from "./lib/unsplash.js";
+import {
+  createDraftPost,
+  getPost,
+  publishPost,
+  type FeaturedImageInput,
+} from "./lib/wordpress.js";
+import type { BrandConfig, GeneratedPost } from "./lib/types.js";
 
 // Daily homepage blog route (added 2026-11-30 at the owner's direction):
 // the chat-side daily job pushes article payloads to blog-automation/inbox/
@@ -53,6 +69,57 @@ function errorText(err: unknown): string {
   return (err instanceof Error ? err.message : String(err)).slice(0, 1000);
 }
 
+// Featured image selection, mirroring scripts/publish-wordpress.ts:
+// prefer the brand's own local photos (content/images/<brand>/), otherwise
+// search Unsplash with the payload's imageSearchQuery. Used image IDs are
+// tracked per brand so the same photo is not reused across articles.
+// Returns the image to attach (or null) and mutates post.bodyHtml to add
+// the Unsplash attribution line when a stock photo is used.
+async function pickFeaturedImage(
+  brand: BrandConfig,
+  post: GeneratedPost
+): Promise<FeaturedImageInput | null> {
+  const usedImageIds = loadUsedImageIds(brand);
+  const local = pickLocalImage(brand, usedImageIds);
+  if (local) {
+    console.log(`[inbox] using local image ${local.filePath}`);
+    usedImageIds.add(local.key);
+    saveUsedImageIds(brand, usedImageIds);
+    return {
+      buffer: readFileSync(local.filePath),
+      filename: local.filename,
+      contentType: local.contentType,
+    };
+  }
+  if (!process.env.UNSPLASH_ACCESS_KEY) {
+    console.log(
+      "[inbox] no local image and UNSPLASH_ACCESS_KEY not set, skipping featured image"
+    );
+    return null;
+  }
+  try {
+    const photo = await searchPhoto(post.imageSearchQuery, usedImageIds);
+    if (!photo) {
+      console.warn("[inbox] no Unsplash photo found, skipping featured image");
+      return null;
+    }
+    const downloaded = await downloadPhoto(photo);
+    await trackDownload(photo);
+    post.bodyHtml = `${post.bodyHtml}\n${attributionHtml(photo)}`;
+    usedImageIds.add(photo.id);
+    saveUsedImageIds(brand, usedImageIds);
+    console.log(`[inbox] using Unsplash photo ${photo.id}`);
+    return {
+      buffer: downloaded.buffer,
+      filename: photo.filename,
+      contentType: downloaded.contentType,
+    };
+  } catch (err) {
+    console.warn("[inbox] Unsplash lookup failed, continuing without image", err);
+    return null;
+  }
+}
+
 async function processInbox(): Promise<void> {
   const inboxDir = path.join(ROOT, "inbox");
   const resultsDir = path.join(ROOT, "draft-results");
@@ -75,7 +142,8 @@ async function processInbox(): Promise<void> {
         throw new Error("bodyHtml is missing or too short (<800 chars of text)");
       }
       const brand = loadBrand(post.brandId);
-      const draft = await createDraftPost(brand, post);
+      const featuredImage = await pickFeaturedImage(brand, post);
+      const draft = await createDraftPost(brand, post, featuredImage);
       writeResult(resultsDir, file, {
         status: "draft-created",
         brandId: post.brandId,
@@ -83,6 +151,7 @@ async function processInbox(): Promise<void> {
         editLink: draft.editLink,
         previewLink: draft.previewLink,
         title: post.title,
+        featuredImageAttached: featuredImage !== null,
         sourceFile: `blog-automation/inbox/${file}`,
         processedAt: new Date().toISOString(),
       });
