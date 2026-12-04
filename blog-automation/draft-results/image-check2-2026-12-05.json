@@ -1,0 +1,7 @@
+{
+  "status": "error",
+  "brandId": "onexone-hair",
+  "sourceFile": "blog-automation/inbox/image-check2-2026-12-05.json",
+  "error": "bodyHtml is missing or too short (<800 chars of text)",
+  "processedAt": "2026-12-04T22:20:04.519Z"
+}
