@@ -1,0 +1,9 @@
+{
+  "status": "image-attached",
+  "brandId": "horizon-hair",
+  "wpPostId": 890,
+  "mediaId": 908,
+  "sourceFile": "blog-automation/image-requests/backfill-890b.json",
+  "processedAt": "2026-12-04T22:36:00.000Z",
+  "note": "Result commit did not land; recorded manually after verifying featured_media=908 live via WP REST."
+}
