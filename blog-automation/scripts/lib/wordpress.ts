@@ -225,6 +225,7 @@ export async function publishPost(
 export interface WordPressPost {
   id: number;
   status: string;
+  featured_media?: number;
   date_gmt: string | null;
   modified_gmt: string | null;
   link: string;
@@ -233,6 +234,36 @@ export interface WordPressPost {
   excerpt: { raw?: string; rendered?: string };
   meta?: Record<string, unknown>;
   yoast_head_json?: Record<string, unknown>;
+}
+
+/**
+ * Upload an image and set it as the featured image of an existing post
+ * (used to backfill images onto already-published posts). When an
+ * attribution snippet is given and the post does not already credit
+ * Unsplash, it is appended to the post content.
+ */
+export async function attachFeaturedImageToPost(
+  brand: BrandConfig,
+  wpPostId: number,
+  image: FeaturedImageInput,
+  altText: string,
+  attribution?: string
+): Promise<number> {
+  const mediaId = await uploadFeaturedImage(brand, image, altText);
+  if (!mediaId) {
+    throw new Error(`featured image upload failed for post #${wpPostId}`);
+  }
+  const current = await getPost(brand, wpPostId);
+  const rawContent = current.content?.raw ?? current.content?.rendered ?? "";
+  const body: Record<string, unknown> = { featured_media: mediaId };
+  if (attribution && rawContent && !rawContent.includes("unsplash.com")) {
+    body.content = `${rawContent}\n${attribution}`;
+  }
+  await wpFetch(brand, `/posts/${wpPostId}`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+  return mediaId;
 }
 
 /** Fetch the current WordPress copy. Never rely on an old Issue preview. */
