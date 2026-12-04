@@ -1,0 +1,8 @@
+{
+  "status": "error",
+  "brandId": "onexone-hair",
+  "wpPostId": 750,
+  "sourceFile": "blog-automation/image-requests/backfill-750.json",
+  "error": "no image available (no local image, Unsplash empty/unavailable)",
+  "processedAt": "2026-12-04T22:28:44.140Z"
+}

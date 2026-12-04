@@ -1,0 +1,8 @@
+{
+  "status": "error",
+  "brandId": "horizon-hair",
+  "wpPostId": 890,
+  "sourceFile": "blog-automation/image-requests/backfill-890.json",
+  "error": "no image available (no local image, Unsplash empty/unavailable)",
+  "processedAt": "2026-12-04T22:28:51.029Z"
+}
