@@ -35,6 +35,7 @@ jobs:
         env:
           WP_APP_PASSWORD_ONEXONE_HAIR: ${{ secrets.WP_APP_PASSWORD_ONEXONE_HAIR }}
           WP_APP_PASSWORD_HORIZON_HAIR: ${{ secrets.WP_APP_PASSWORD_HORIZON_HAIR }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
         run: npx tsx scripts/create-drafts-from-inbox.ts
       - name: Commit results
         if: always()
@@ -42,7 +43,7 @@ jobs:
           git config user.name "blog-automation-bot"
           git config user.email "actions@users.noreply.github.com"
           mkdir -p blog-automation/draft-results blog-automation/publish-results
-          git add blog-automation/draft-results blog-automation/publish-results
+          git add blog-automation/draft-results blog-automation/publish-results blog-automation/content/used-images
           git diff --cached --quiet && exit 0
           git commit -m "chore(blog): record inbox processing results"
           for i in 1 2 3; do
