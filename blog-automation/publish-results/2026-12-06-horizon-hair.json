@@ -1,0 +1,10 @@
+{
+  "status": "published",
+  "brandId": "horizon-hair",
+  "wpPostId": 910,
+  "link": "https://onexone-hair.com/horizon/blog/frizzy-hair-volume-hair-improvement-toyama/",
+  "dateGmt": "2026-12-05T21:53:03",
+  "sourceFile": "blog-automation/publish-requests/2026-12-06-horizon-hair.json",
+  "processedAt": "2026-12-05T21:53:03.000Z",
+  "note": "Result commit did not land; recorded manually after verifying status=publish and featured_media=912 live via WP REST."
+}
