@@ -1,0 +1,10 @@
+{
+  "status": "published",
+  "brandId": "horizon-hair",
+  "wpPostId": 915,
+  "link": "https://onexone-hair.com/horizon/blog/hair-improvement-frequency-toyama/",
+  "dateGmt": "2026-12-06T23:45:38",
+  "sourceFile": "blog-automation/publish-requests/2026-12-07-horizon-hair.json",
+  "processedAt": "2026-12-06T23:45:38.000Z",
+  "note": "Result commit did not land; recorded manually after verifying status=publish and featured_media=914 live via WP REST."
+}
