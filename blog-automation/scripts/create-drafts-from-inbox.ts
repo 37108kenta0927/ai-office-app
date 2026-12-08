@@ -23,6 +23,7 @@ import {
   createDraftPost,
   getPost,
   publishPost,
+  updatePostCopy,
   type FeaturedImageInput,
 } from "./lib/wordpress.js";
 import type { BrandConfig, GeneratedPost } from "./lib/types.js";
@@ -315,10 +316,113 @@ async function processImageRequests(): Promise<void> {
   }
 }
 
+// Update requests: insert an HTML block into an existing post's content,
+// just before the first occurrence of an anchor string (e.g. an <h2>
+// heading). Used to add a section to an already-published article after
+// the owner OKs the addition. The rest of the live content (including any
+// image attribution appended earlier) is preserved exactly.
+// Request file: update-requests/<name>.json
+//   { "brandId": "...", "wpPostId": 123, "anchor": "<h2>...</h2>",
+//     "insertHtml": "<h2>...</h2>..." }
+// Safety: if the anchor is missing, or the insert already appears in the
+// content, nothing is changed and the result says so.
+async function processUpdateRequests(): Promise<void> {
+  const requestsDir = path.join(ROOT, "update-requests");
+  const resultsDir = path.join(ROOT, "update-results");
+  for (const file of listJsonFiles(requestsDir)) {
+    const resultPath = path.join(resultsDir, file);
+    if (existsSync(resultPath)) continue;
+    let brandId = "";
+    let wpPostId = 0;
+    try {
+      const request = JSON.parse(
+        readFileSync(path.join(requestsDir, file), "utf-8")
+      ) as {
+        brandId: string;
+        wpPostId: number;
+        anchor: string;
+        insertHtml: string;
+      };
+      brandId = request.brandId;
+      wpPostId = request.wpPostId;
+      if (!BRAND_IDS.includes(request.brandId)) {
+        throw new Error(`unknown brandId: ${String(request.brandId)}`);
+      }
+      if (!Number.isInteger(request.wpPostId) || request.wpPostId <= 0) {
+        throw new Error("wpPostId must be a positive integer");
+      }
+      if (!request.anchor || !request.insertHtml) {
+        throw new Error("anchor and insertHtml are required");
+      }
+      if (plainTextLength(request.insertHtml) < 200) {
+        throw new Error("insertHtml is too short (<200 chars of text)");
+      }
+      const brand = loadBrand(request.brandId);
+      const post = await getPost(brand, request.wpPostId);
+      const rawContent =
+        post.content?.raw ?? post.content?.rendered ?? "";
+      if (!rawContent) {
+        throw new Error(`post #${request.wpPostId} has no content`);
+      }
+      if (rawContent.includes(request.insertHtml.slice(0, 120))) {
+        writeResult(resultsDir, file, {
+          status: "already-inserted",
+          brandId: request.brandId,
+          wpPostId: request.wpPostId,
+          link: post.link,
+          sourceFile: `blog-automation/update-requests/${file}`,
+          processedAt: new Date().toISOString(),
+        });
+        console.log(
+          `[update] insert already present in post #${request.wpPostId}, skipping`
+        );
+        continue;
+      }
+      const anchorIndex = rawContent.indexOf(request.anchor);
+      if (anchorIndex < 0) {
+        throw new Error(
+          `anchor not found in post #${request.wpPostId}: ${request.anchor.slice(0, 80)}`
+        );
+      }
+      const newContent =
+        rawContent.slice(0, anchorIndex) +
+        request.insertHtml +
+        "\n" +
+        rawContent.slice(anchorIndex);
+      const updated = await updatePostCopy(brand, request.wpPostId, {
+        content: newContent,
+      });
+      writeResult(resultsDir, file, {
+        status: "updated",
+        brandId: request.brandId,
+        wpPostId: request.wpPostId,
+        link: updated.link,
+        statusAfter: updated.status,
+        sourceFile: `blog-automation/update-requests/${file}`,
+        processedAt: new Date().toISOString(),
+      });
+      console.log(
+        `[update] inserted section into post #${request.wpPostId}: ${updated.link}`
+      );
+    } catch (err) {
+      writeResult(resultsDir, file, {
+        status: "error",
+        brandId,
+        wpPostId,
+        sourceFile: `blog-automation/update-requests/${file}`,
+        error: errorText(err),
+        processedAt: new Date().toISOString(),
+      });
+      console.error(`[update] failed for ${file}: ${errorText(err)}`);
+    }
+  }
+}
+
 async function main(): Promise<void> {
   await processInbox();
   await processPublishRequests();
   await processImageRequests();
+  await processUpdateRequests();
 }
 
 main().catch((err) => {
