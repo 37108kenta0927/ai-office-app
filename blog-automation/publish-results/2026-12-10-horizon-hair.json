@@ -1,8 +1,10 @@
 {
-  "status": "error",
+  "status": "published",
   "brandId": "horizon-hair",
   "wpPostId": 933,
+  "link": "https://onexone-hair.com/horizon/blog/hair-improvement-straight-toyama/",
+  "dateGmt": "2026-12-09T23:27:56",
   "sourceFile": "blog-automation/publish-requests/2026-12-10-horizon-hair.json",
-  "error": "post #933 is not a draft (status: publish)",
-  "processedAt": "2026-12-09T23:28:19.672Z"
+  "processedAt": "2026-12-09T23:27:56.000Z",
+  "note": "Repo record was overwritten by a racing second run's error (not a draft); corrected manually after verifying status=publish and featured_media=932 live via WP REST."
 }
