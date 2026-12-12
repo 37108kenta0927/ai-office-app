@@ -1,0 +1,10 @@
+{
+  "status": "published",
+  "brandId": "horizon-hair",
+  "wpPostId": 942,
+  "link": "https://onexone-hair.com/horizon/blog/straight-perm-price-toyama/",
+  "dateGmt": "2026-12-12T22:20:06",
+  "sourceFile": "blog-automation/publish-requests/2026-12-13-horizon-hair.json",
+  "processedAt": "2026-12-12T22:20:06.000Z",
+  "note": "Result commit did not land; recorded manually after verifying status=publish and featured_media=941 live via WP REST."
+}
