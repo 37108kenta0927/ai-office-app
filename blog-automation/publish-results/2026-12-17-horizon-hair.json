@@ -1,0 +1,10 @@
+{
+  "status": "published",
+  "brandId": "horizon-hair",
+  "wpPostId": 954,
+  "link": "https://onexone-hair.com/horizon/blog/bangs-wave-morning-fix-toyama/",
+  "dateGmt": "2026-12-16T22:24:56",
+  "sourceFile": "blog-automation/publish-requests/2026-12-17-horizon-hair.json",
+  "processedAt": "2026-12-16T22:24:56.000Z",
+  "note": "Result commit did not land; recorded manually after verifying status=publish and featured_media=953 live via WP REST."
+}
