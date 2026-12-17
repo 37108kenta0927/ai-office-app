@@ -1,0 +1,8 @@
+{
+  "status": "error",
+  "brandId": "onexone-hair",
+  "wpPostId": 815,
+  "sourceFile": "blog-automation/publish-requests/2026-12-18-extra-onexone-hair.json",
+  "error": "post #815 is not a draft (status: publish)",
+  "processedAt": "2026-12-17T22:14:11.532Z"
+}
