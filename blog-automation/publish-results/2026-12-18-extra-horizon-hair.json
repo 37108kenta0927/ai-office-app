@@ -1,8 +1,10 @@
 {
-  "status": "error",
+  "status": "published",
   "brandId": "horizon-hair",
   "wpPostId": 960,
+  "link": "https://onexone-hair.com/horizon/blog/40s-hair-unmanageable-toyama/",
+  "dateGmt": "2026-12-17T22:14:11",
   "sourceFile": "blog-automation/publish-requests/2026-12-18-extra-horizon-hair.json",
-  "error": "post #960 is not a draft (status: publish)",
-  "processedAt": "2026-12-17T22:14:11.314Z"
+  "processedAt": "2026-12-17T22:14:11.000Z",
+  "note": "Result commit missing or overwritten by race error; recorded manually after verifying live publish state."
 }
