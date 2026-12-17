@@ -1,8 +1,10 @@
 {
-  "status": "error",
+  "status": "published",
   "brandId": "horizon-hair",
   "wpPostId": 963,
+  "link": "https://onexone-hair.com/horizon/blog/gray-dye-hair-treatment-order-toyama/",
+  "dateGmt": "2026-12-17T22:11:14",
   "sourceFile": "blog-automation/publish-requests/2026-12-18-horizon-hair.json",
-  "error": "post #963 is not a draft (status: publish)",
-  "processedAt": "2026-12-17T22:14:11.736Z"
+  "processedAt": "2026-12-17T22:11:14.000Z",
+  "note": "Result commit missing or overwritten by race error; recorded manually after verifying live publish state."
 }
