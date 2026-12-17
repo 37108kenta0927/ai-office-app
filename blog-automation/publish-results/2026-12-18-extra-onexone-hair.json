@@ -1,8 +1,10 @@
 {
-  "status": "error",
+  "status": "published",
   "brandId": "onexone-hair",
   "wpPostId": 815,
+  "link": "https://onexone-hair.com/blog/mens-color-duration-retouch-toyama/",
+  "dateGmt": "2026-12-17T22:11:13",
   "sourceFile": "blog-automation/publish-requests/2026-12-18-extra-onexone-hair.json",
-  "error": "post #815 is not a draft (status: publish)",
-  "processedAt": "2026-12-17T22:14:11.532Z"
+  "processedAt": "2026-12-17T22:11:13.000Z",
+  "note": "Result commit missing or overwritten by race error; recorded manually after verifying live publish state."
 }
