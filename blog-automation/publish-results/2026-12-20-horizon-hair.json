@@ -1,0 +1,10 @@
+{
+  "status": "published",
+  "brandId": "horizon-hair",
+  "wpPostId": 969,
+  "link": "https://onexone-hair.com/horizon/blog/50s-hair-wave-dryness-toyama/",
+  "dateGmt": "2026-12-19T23:20:12",
+  "sourceFile": "blog-automation/publish-requests/2026-12-20-horizon-hair.json",
+  "processedAt": "2026-12-19T23:20:12.000Z",
+  "note": "Result commit did not land; recorded manually after verifying status=publish and featured_media=968 live via WP REST."
+}
