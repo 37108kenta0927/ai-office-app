@@ -1,8 +1,10 @@
 {
-  "status": "error",
+  "status": "published",
   "brandId": "horizon-hair",
   "wpPostId": 978,
+  "link": "https://onexone-hair.com/horizon/blog/hair-improvement-home-care-toyama/",
+  "dateGmt": "2026-12-22T21:57:00",
   "sourceFile": "blog-automation/publish-requests/2026-12-23-horizon-hair.json",
-  "error": "post #978 is not a draft (status: publish)",
-  "processedAt": "2026-12-22T22:00:04.096Z"
+  "processedAt": "2026-12-22T22:00:04.096Z",
+  "note": "Corrected record: reprocess run reported post #978 status=publish; featured media 977 confirmed via image-results. Original result commit did not land (race)."
 }
