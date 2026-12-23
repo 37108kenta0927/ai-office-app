@@ -1,0 +1,10 @@
+{
+  "status": "published",
+  "brandId": "horizon-hair",
+  "wpPostId": 981,
+  "link": "https://onexone-hair.com/horizon/blog/hair-improvement-wave-toyama/",
+  "dateGmt": "2026-12-23T21:44:44",
+  "sourceFile": "blog-automation/publish-requests/2026-12-24-horizon-hair.json",
+  "processedAt": "2026-12-23T21:44:44.000Z",
+  "note": "Result commit did not land; recorded manually after verifying status=publish and featured_media=980 live via WP REST."
+}
