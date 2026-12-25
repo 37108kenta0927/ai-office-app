@@ -1,0 +1,10 @@
+{
+  "status": "published",
+  "brandId": "horizon-hair",
+  "wpPostId": 987,
+  "link": "https://onexone-hair.com/horizon/blog/40s-straight-perm-natural-toyama/",
+  "dateGmt": "2026-12-25T22:01:51",
+  "sourceFile": "blog-automation/publish-requests/2026-12-26-horizon-hair.json",
+  "processedAt": "2026-12-25T22:01:51.000Z",
+  "note": "Result commit did not land; recorded manually after verifying status=publish and featured_media=986 live via WP REST."
+}
