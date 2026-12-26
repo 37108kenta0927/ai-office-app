@@ -1,0 +1,10 @@
+{
+  "status": "published",
+  "brandId": "horizon-hair",
+  "wpPostId": 990,
+  "link": "https://onexone-hair.com/horizon/blog/40s-morning-hair-volume-toyama/",
+  "dateGmt": "2026-12-26T21:51:22",
+  "sourceFile": "blog-automation/publish-requests/2026-12-27-horizon-hair.json",
+  "processedAt": "2026-12-26T21:51:22.000Z",
+  "note": "Result commit did not land; recorded manually after verifying status=publish and featured_media=989 live via WP REST."
+}
