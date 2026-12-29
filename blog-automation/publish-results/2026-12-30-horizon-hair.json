@@ -1,0 +1,10 @@
+{
+  "status": "published",
+  "brandId": "horizon-hair",
+  "wpPostId": 999,
+  "link": "https://onexone-hair.com/horizon/blog/straight-perm-aftercare-qa-toyama/",
+  "dateGmt": "2026-12-29T22:09:33",
+  "sourceFile": "blog-automation/publish-requests/2026-12-30-horizon-hair.json",
+  "processedAt": "2026-12-29T22:09:33.000Z",
+  "note": "Result commit did not land; recorded manually after verifying status=publish and featured_media=998 live via WP REST."
+}
